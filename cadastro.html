@@ -6,7 +6,7 @@
     <title>Constrular</title>
 </head>
 <body>
-    <form action="salvar.php" method="POST">
+    <form action="salvar.php" method="POST" enctype="multipart/form-data">
     <label for="nome">Nome : </label>
     <input type="text" name="nome" placeholder="Digite seu nome">
 
@@ -20,16 +20,20 @@
 
 
     <label for="valor">Valor : </label>
-    <input type="text" name="valor" placeholder="Digite o Valor">
+    <input type="number" name="valor" step="0.01" placeholder="Digite o Valor">
 
 
     <label for="descricao">Descrição : </label>
     <input type="text" name="descricao" placeholder="Digite a Descrição">
 
-    <label for="descricao">Classe : </label>
+    <label for="classe">Classe : </label>
     <input type="text" name="classe" placeholder="Digite a Classe do Produto">
 
-    <button type="submit" action="salvar.php">Salvar</button>
+    <label for="imagem">Imagem do Produto</label>
+    <input type="file" name="imagem" id="imagem" accept="imagem/*">
+    <button type="submit" id="toSend">Salvar</button>
     </form>
+
+    <script src="men.js"></script>
 </body>
 </html>

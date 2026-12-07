@@ -25,7 +25,7 @@ $equipamento = $stmt->fetch(PDO::FETCH_ASSOC);
         <input type="text" name="quantidade" value="<?php echo $equipamento['quantidade']; ?>">
 
         <label for="valor">valor : </label>
-        <input type="text" name="valor" value="<?php echo $equipamento['valor']; ?>">
+        <input type="number" id="valor" name="valor" step="0.01" value="<?php echo $equipamento['valor']; ?>">
 
         <label for="descricao">descricao : </label>
         <input type="text" name="descricao" value="<?php echo $equipamento['descricao']; ?>">
