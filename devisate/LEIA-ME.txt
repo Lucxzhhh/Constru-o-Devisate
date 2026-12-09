@@ -1,0 +1,103 @@
+============================================================
+ DEVISATE CONSTRUÇÕES — loja + aluguel + painel (PHP e MySQL)
+============================================================
+
+AS PASTAS (agora são só duas)
+  devisate/
+    index.php, catalogo.php, produto.php ...   páginas do site (todas aqui na raiz)
+    alugar.php, aluguel_ok.php                 aluguel de máquinas
+    funcoes.php    conexão com o banco + funções + peças de HTML (um arquivo só)
+    topo.php       cabeçalho do site        rodape.php   rodapé do site
+    estilo.css     visual do site e do painel (cores no topo do arquivo)
+    carrinho.js    carrinho de compras
+    imagens/       fotos dos equipamentos (as enviadas pelo painel também vão pra cá)
+    admin/         painel: dashboard, equipamentos, aluguéis, pedidos, clientes
+                   (topo.php e rodape.php do painel ficam dentro dela)
+    banco_de_dados.sql   tabelas | dados_exemplo.sql   produtos de teste (opcional)
+    atualizar_banco.sql  só para quem já tinha o banco ANTIGO
+
+COMPRAR x ALUGAR
+  Cada equipamento tem um "tipo": Venda ou Aluguel (escolha no cadastro do painel).
+  - Venda:   "valor" é o preço, "quantidade" é o estoque. Vai pro carrinho.
+  - Aluguel: "valor" é a DIÁRIA, "quantidade" é quantas unidades a loja tem para alugar.
+             O cliente escolhe retirada e devolução em alugar.php. Não usa carrinho.
+  Regras do aluguel (em funcoes.php e alugar.php, fáceis de mudar):
+    - de 1 a 30 dias (ALUGUEL_MAX_DIAS no topo da parte "Aluguel" do funcoes.php)
+    - o dia da retirada e o da devolução contam como dias cobrados
+    - o sistema confere dia a dia se há unidade livre; se não houver, recusa
+    - retirada na loja e pagamento na retirada (é só texto, não há pagamento online)
+  Status do aluguel (admin/alugueis.php): Reservado -> Retirado (em uso) -> Devolvido
+  ou Cancelado. Reservado e Retirado seguram a unidade; Devolvido e Cancelado liberam.
+  Aluguel "Retirado" com data de devolução vencida aparece como ATRASADO.
+
+REQUISITOS
+  XAMPP (Apache + MySQL + PHP 8.1 ou mais novo).
+  Baixe em https://www.apachefriends.org
+
+PASSO A PASSO (Windows + XAMPP) — banco novo
+  1) Copie a pasta "devisate" inteira para:   C:\xampp\htdocs\
+     Ficará:  C:\xampp\htdocs\devisate\index.php
+
+  2) Abra o XAMPP Control Panel e clique em START em "Apache" e em "MySQL".
+
+  3) Crie o banco (escolha UMA das formas):
+
+     a) Pelo navegador:
+        - Abra http://localhost/phpmyadmin
+        - Aba "Importar" > "Escolher arquivo" > banco_de_dados.sql > "Importar"
+        - (opcional) repita com dados_exemplo.sql  (traz fotos, betoneira e gerador)
+
+     b) Pelo terminal, dentro da pasta devisate:
+          C:\xampp\mysql\bin\mysql.exe -u root < banco_de_dados.sql
+          C:\xampp\mysql\bin\mysql.exe -u root < dados_exemplo.sql
+
+  4) Se o seu MySQL tiver senha ou outra porta, edite as 5 variáveis no topo do
+     funcoes.php. No XAMPP padrão não precisa mexer.
+
+  5) Abra a loja:      http://localhost/devisate/
+
+  6) Primeiro acesso ao painel:
+        http://localhost/devisate/cadastro.php   -> crie o usuário administrador
+        http://localhost/devisate/login.php      -> entre com ele
+     Depois do 1º usuário, o cadastro fecha (só quem está logado cria outros).
+
+JÁ TINHA O BANCO ANTIGO?
+  Opção 1 (mantém seus dados): no phpMyAdmin, selecione o banco equipamentosDB,
+          aba "Importar", e importe atualizar_banco.sql (uma vez só).
+          Ele cria a coluna "tipo" e a tabela "aluguel", coloca as fotos nos produtos
+          de exemplo e cadastra a betoneira e o gerador.
+  Opção 2 (recomeçar do zero): apague o banco equipamentosDB no phpMyAdmin e siga
+          o passo 3 acima.
+  Fotos de produtos que você já enviou antes ficavam em "uploads/". Agora a pasta é
+  "imagens/": mova os arquivos para lá e, no phpMyAdmin, troque "uploads/" por
+  "imagens/" na coluna imagem da tabela equipamento (ou reenvie as fotos pelo painel).
+
+COMO O CRUD ESTÁ LIGADO AO BANCO
+  Equipamentos  Create/Update: admin/equipamento_form.php   (com upload de imagem e tipo)
+                Read:          admin/equipamentos.php + catalogo.php + produto.php
+                Delete:        botão Excluir em admin/equipamentos.php
+                               (se já teve aluguel, o banco não deixa excluir: zere a quantidade)
+  Aluguéis      Create:        alugar.php (cliente + aluguel, conferindo a disponibilidade)
+                Read/Update/Delete: admin/alugueis.php (muda status, exclui)
+  Clientes      Create/Update: admin/cliente_form.php
+                Read/Delete:   admin/clientes.php
+  Pedidos       Create:        carrinho.php -> finalizar.php (cliente + pedido + itens + baixa de estoque)
+                Read/Delete:   admin/pedidos.php e admin/pedido.php
+  Usuários      cadastro.php (senha com password_hash) e login.php (password_verify)
+
+OBSERVAÇÕES IMPORTANTES
+  - Imagens enviadas ficam em  devisate\imagens\  (no banco vai só o caminho).
+  - produto_cliente guarda uma "cópia" do produto no momento da compra;
+    é ela que liga os itens ao pedido (como está no seu banco).
+  - Excluir um pedido NÃO devolve o estoque.
+  - A página Contato só valida e confirma; o banco não tem tabela para mensagens.
+  - O gráfico do dashboard usa a biblioteca Chart.js pela internet.
+  - Marca do "Martelo Demolidor" ficou em branco nos dados de exemplo (não deu para ler
+    na foto): preencha pelo painel.
+
+PROBLEMAS COMUNS
+  "Não foi possível conectar ao banco"  -> MySQL desligado no XAMPP ou banco não importado.
+  Imagem não envia                      -> confira se a pasta imagens\ existe e é gravável.
+  Página sem estilo/links quebrados     -> a pasta deve estar em htdocs e abrir por http://localhost/...
+                                           (não dê duplo clique no arquivo).
+  Erro "Unknown column 'tipo'"          -> você está com o banco antigo: importe atualizar_banco.sql.
